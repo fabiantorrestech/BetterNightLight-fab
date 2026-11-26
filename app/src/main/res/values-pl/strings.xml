@@ -144,6 +144,10 @@
     <string name="settings_battery_optimization_subtitle">Jeśli aktualizacja temperatury Night Light nie działa w tle, wyłącz optymalizację baterii dla tej aplikacji.</string>
     <string name="settings_background_location_title">Lokalizacja w tle</string>
     <string name="settings_background_location_subtitle">Jeśli chcesz, aby lokalizacja była aktualizowana w tle, ustaw uprawnienie lokalizacji na \"Zawsze\" w ustawieniach aplikacji.</string>
+    <string name="settings_temperature_method_title">Metoda temperatury</string>
+    <string name="settings_temperature_method_standard">Standardowa (limit systemu, ok. 2500 K)</string>
+    <string name="settings_temperature_method_deep">Głęboka (wymaga Shizuku, poniżej 2500 K)</string>
+    <string name="settings_temperature_method_deep_unavailable">Shizuku jest niedostępne, więc używana jest metoda standardowa. Metoda głęboka wróci automatycznie po uruchomieniu Shizuku.</string>
     <string name="dialog_cancel">Anuluj</string>
 
     <!-- Usługa pierwszego planu automatyzacji -->

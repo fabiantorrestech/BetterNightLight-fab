@@ -16,7 +16,7 @@ import io.github.paulsnuff.betternightlight.data.NightLightOverrideRepositoryImp
 import io.github.paulsnuff.betternightlight.data.NightLightReader
 import io.github.paulsnuff.betternightlight.data.NightLightRepository
 import io.github.paulsnuff.betternightlight.data.NightLightRepositoryImpl
-import io.github.paulsnuff.betternightlight.data.SettingsSecureNightLightController
+import io.github.paulsnuff.betternightlight.data.SelectableNightLightController
 import io.github.paulsnuff.betternightlight.data.UserPreferencesRepository
 import io.github.paulsnuff.betternightlight.data.UserPreferencesRepositoryImpl
 import io.github.paulsnuff.betternightlight.domain.AutomationWorkScheduler
@@ -70,7 +70,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindNightLightController(impl: SettingsSecureNightLightController): NightLightController
+    abstract fun bindNightLightController(impl: SelectableNightLightController): NightLightController
 
     @Binds
     @Singleton

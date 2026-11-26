@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.paulsnuff.betternightlight.R
 import io.github.paulsnuff.betternightlight.data.AppLanguage
 import io.github.paulsnuff.betternightlight.data.AppThemeMode
+import io.github.paulsnuff.betternightlight.data.TemperatureMethod
 import io.github.paulsnuff.betternightlight.ui.components.AppSwitch
 import io.github.paulsnuff.betternightlight.ui.components.IconBubble
 import io.github.paulsnuff.betternightlight.ui.components.SingleChoiceDialog
@@ -70,6 +72,13 @@ private val AppLanguage.titleRes: Int
             AppLanguage.POLISH -> R.string.settings_language_pl
         }
 
+private val TemperatureMethod.titleRes: Int
+    get() =
+        when (this) {
+            TemperatureMethod.STANDARD -> R.string.settings_temperature_method_standard
+            TemperatureMethod.DEEP -> R.string.settings_temperature_method_deep
+        }
+
 @Composable
 fun SettingsRoute(
     viewModel: AppViewModel,
@@ -82,6 +91,7 @@ fun SettingsRoute(
         onThemeModeChange = viewModel::updateThemeMode,
         onDynamicColorChange = viewModel::updateDynamicColor,
         onLanguageChange = viewModel::updateLanguage,
+        onTemperatureMethodChange = viewModel::updateTemperatureMethod,
         modifier = modifier,
         contentBottomPadding = contentBottomPadding,
     )
@@ -93,11 +103,13 @@ fun SettingsScreen(
     onThemeModeChange: (AppThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
+    onTemperatureMethodChange: (TemperatureMethod) -> Unit,
     modifier: Modifier = Modifier,
     contentBottomPadding: Dp = 0.dp,
 ) {
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showTemperatureMethodDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     fun openBatteryOptimizationSettings() {
@@ -191,6 +203,19 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_theme_title),
             subtitle = stringResource(uiState.themeMode.titleRes),
             onClick = { showThemeDialog = true },
+        )
+
+        // Temperature method tile (Standard settings write vs Deep Shizuku call)
+        SettingsTile(
+            icon = Icons.Rounded.Thermostat,
+            title = stringResource(R.string.settings_temperature_method_title),
+            subtitle =
+                if (uiState.deepUnavailable) {
+                    stringResource(R.string.settings_temperature_method_deep_unavailable)
+                } else {
+                    stringResource(uiState.temperatureMethod.titleRes)
+                },
+            onClick = { showTemperatureMethodDialog = true },
         )
 
         // 3. Material You toggle card tile (only on Android 12+, where dynamic color is supported)
@@ -288,6 +313,22 @@ fun SettingsScreen(
             onDismiss = { showThemeDialog = false },
         )
     }
+
+    // Temperature Method Selection Dialog Popup
+    if (showTemperatureMethodDialog) {
+        SingleChoiceDialog(
+            title = stringResource(R.string.settings_temperature_method_title),
+            icon = Icons.Rounded.Thermostat,
+            options = TemperatureMethod.entries,
+            selected = uiState.temperatureMethod,
+            optionLabel = { stringResource(it.titleRes) },
+            onSelect = {
+                onTemperatureMethodChange(it)
+                showTemperatureMethodDialog = false
+            },
+            onDismiss = { showTemperatureMethodDialog = false },
+        )
+    }
 }
 
 @Composable
@@ -362,6 +403,7 @@ private fun SettingsScreenPreview() {
             onThemeModeChange = {},
             onDynamicColorChange = {},
             onLanguageChange = {},
+            onTemperatureMethodChange = {},
         )
     }
 }

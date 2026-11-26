@@ -37,6 +37,7 @@ data class UserPreferences(
     val themeMode: AppThemeMode,
     val dynamicColor: Boolean,
     val language: AppLanguage,
+    val temperatureMethod: TemperatureMethod,
 )
 
 interface UserPreferencesRepository {
@@ -48,6 +49,8 @@ interface UserPreferencesRepository {
     suspend fun updateDynamicColor(dynamicColor: Boolean)
 
     suspend fun updateLanguage(language: AppLanguage)
+
+    suspend fun updateTemperatureMethod(method: TemperatureMethod)
 
     suspend fun updateAutomationSchedule(schedule: AutomationSchedule)
 
@@ -64,6 +67,7 @@ private object PreferencesKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val LANGUAGE = stringPreferencesKey("language")
+    val TEMPERATURE_METHOD = stringPreferencesKey("temperature_method")
     val WIZARD_COMPLETED = booleanPreferencesKey("wizard_completed")
 
     val AUTOMATION_ENABLED = booleanPreferencesKey("automation_enabled")
@@ -108,8 +112,16 @@ class UserPreferencesRepositoryImpl
                         themeMode = preferences.readEnum(PreferencesKeys.THEME_MODE, AppThemeMode.SYSTEM),
                         dynamicColor = preferences[PreferencesKeys.DYNAMIC_COLOR] ?: false,
                         language = preferences.readEnum(PreferencesKeys.LANGUAGE, AppLanguage.AUTO),
+                        temperatureMethod =
+                            preferences.readEnum(PreferencesKeys.TEMPERATURE_METHOD, TemperatureMethod.STANDARD),
                     )
                 }
+
+        override suspend fun updateTemperatureMethod(method: TemperatureMethod) {
+            dataStore.edit { preferences ->
+                preferences[PreferencesKeys.TEMPERATURE_METHOD] = method.name
+            }
+        }
 
         override suspend fun updateThemeMode(themeMode: AppThemeMode) {
             dataStore.edit { preferences ->

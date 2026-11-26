@@ -2,7 +2,10 @@ package io.github.paulsnuff.betternightlight.domain
 
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 
-const val TEMPERATURE_MIN_KELVIN = 1000
+// Fork: lowered from 1000 K. On the Nothing Phone (3) curve, blue reaches 0 at about
+// 670 K and goes negative below that, so 700 K is the deepest predictable tint.
+// The Standard method is still clamped by the system (2500 K there).
+const val TEMPERATURE_MIN_KELVIN = 700
 const val TEMPERATURE_MAX_KELVIN = 6500
 
 const val DEFAULT_TEMPERATURE_KELVIN = 3250

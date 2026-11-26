@@ -144,6 +144,10 @@
     <string name="settings_battery_optimization_subtitle">If Night Light temperature doesn\'t update in the background, disable battery optimization for this app.</string>
     <string name="settings_background_location_title">Background location</string>
     <string name="settings_background_location_subtitle">If you want your location to be updated in the background, set the location permission to \"Allow all the time\" in app settings.</string>
+    <string name="settings_temperature_method_title">Temperature method</string>
+    <string name="settings_temperature_method_standard">Standard (system limit, about 2500 K)</string>
+    <string name="settings_temperature_method_deep">Deep (needs Shizuku, below 2500 K)</string>
+    <string name="settings_temperature_method_deep_unavailable">Shizuku isn\'t available, so the standard method is in use. Deep resumes automatically once Shizuku runs.</string>
     <string name="dialog_cancel">Cancel</string>
 
     <!-- Automation foreground service -->
