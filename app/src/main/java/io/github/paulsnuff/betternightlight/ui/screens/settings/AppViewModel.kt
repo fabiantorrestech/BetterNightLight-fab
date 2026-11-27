@@ -2,6 +2,7 @@ package io.github.paulsnuff.betternightlight.ui.screens.settings
 
 import android.app.LocaleManager
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
@@ -14,15 +15,18 @@ import io.github.paulsnuff.betternightlight.data.AppLanguage
 import io.github.paulsnuff.betternightlight.data.AppThemeMode
 import io.github.paulsnuff.betternightlight.data.PermissionGate
 import io.github.paulsnuff.betternightlight.data.SelectableNightLightController
+import io.github.paulsnuff.betternightlight.data.SettingsBackupManager
 import io.github.paulsnuff.betternightlight.data.TemperatureMethod
 import io.github.paulsnuff.betternightlight.data.UserPreferencesRepository
 import io.github.paulsnuff.betternightlight.domain.NightLightAutomationManager
 import io.github.paulsnuff.betternightlight.shizuku.ShizukuColorWorkerConnection
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -35,6 +39,16 @@ data class AppUiState(
     val deepUnavailable: Boolean = false,
 )
 
+sealed interface BackupResult {
+    data object ExportSucceeded : BackupResult
+
+    data object ImportSucceeded : BackupResult
+
+    data class Failed(
+        val reason: String?,
+    ) : BackupResult
+}
+
 @HiltViewModel
 class AppViewModel
     @Inject
@@ -45,7 +59,13 @@ class AppViewModel
         private val nightLightController: SelectableNightLightController,
         private val colorWorker: ShizukuColorWorkerConnection,
         private val automationManager: NightLightAutomationManager,
+        private val backupManager: SettingsBackupManager,
     ) : ViewModel() {
+        private val _backupResults = Channel<BackupResult>(Channel.BUFFERED)
+
+        /** One-shot results of export/import, shown as a short message. */
+        val backupResults: Flow<BackupResult> = _backupResults.receiveAsFlow()
+
         val uiState: StateFlow<AppUiState> =
             combine(
                 preferencesRepository.userPreferencesFlow,
@@ -115,14 +135,18 @@ class AppViewModel
         fun updateLanguage(language: AppLanguage) {
             viewModelScope.launch {
                 preferencesRepository.updateLanguage(language)
-                val localeList =
-                    if (language.code != null) {
-                        LocaleListCompat.forLanguageTags(language.code)
-                    } else {
-                        LocaleListCompat.getEmptyLocaleList()
-                    }
-                AppCompatDelegate.setApplicationLocales(localeList)
+                applyLocale(language)
             }
+        }
+
+        private fun applyLocale(language: AppLanguage) {
+            val localeList =
+                if (language.code != null) {
+                    LocaleListCompat.forLanguageTags(language.code)
+                } else {
+                    LocaleListCompat.getEmptyLocaleList()
+                }
+            AppCompatDelegate.setApplicationLocales(localeList)
         }
 
         /**
@@ -131,17 +155,58 @@ class AppViewModel
          */
         fun updateTemperatureMethod(method: TemperatureMethod) {
             viewModelScope.launch {
-                if (method == TemperatureMethod.DEEP) {
-                    // Shizuku shows its own prompt; a denial just means Deep falls back.
-                    colorWorker.requestPermissionIfNeeded()
-                }
                 preferencesRepository.updateTemperatureMethod(method)
-                val schedule = preferencesRepository.automationScheduleFlow.first()
-                runCatching { automationManager.applyStrength(schedule) }
-                    .onFailure { Log.w(TAG, "Re-applying schedule after method change failed", it) }
-                if (method == TemperatureMethod.STANDARD) {
-                    colorWorker.release()
-                }
+                onTemperatureMethodChanged(method)
+            }
+        }
+
+        private suspend fun onTemperatureMethodChanged(method: TemperatureMethod) {
+            if (method == TemperatureMethod.DEEP) {
+                // Shizuku shows its own prompt; a denial just means Deep falls back.
+                colorWorker.requestPermissionIfNeeded()
+            }
+            val schedule = preferencesRepository.automationScheduleFlow.first()
+            runCatching { automationManager.applyStrength(schedule) }
+                .onFailure { Log.w(TAG, "Re-applying schedule after method change failed", it) }
+            if (method == TemperatureMethod.STANDARD) {
+                colorWorker.release()
+            }
+        }
+
+        fun exportSettings(uri: Uri) {
+            viewModelScope.launch {
+                val result =
+                    runCatching { backupManager.exportTo(uri) }
+                        .fold(
+                            onSuccess = { BackupResult.ExportSucceeded },
+                            onFailure = {
+                                Log.w(TAG, "Settings export failed", it)
+                                BackupResult.Failed(it.message)
+                            },
+                        )
+                _backupResults.send(result)
+            }
+        }
+
+        /** Overwrites the settings contained in the file, then applies their side effects. */
+        fun importSettings(uri: Uri) {
+            viewModelScope.launch {
+                val result =
+                    runCatching { backupManager.importFrom(uri) }
+                        .fold(
+                            onSuccess = { backup ->
+                                backup.language?.let(::applyLocale)
+                                // Covers the method change and re-applies an imported schedule.
+                                val method = preferencesRepository.userPreferencesFlow.first().temperatureMethod
+                                onTemperatureMethodChanged(method)
+                                BackupResult.ImportSucceeded
+                            },
+                            onFailure = {
+                                Log.w(TAG, "Settings import failed", it)
+                                BackupResult.Failed(it.message)
+                            },
+                        )
+                _backupResults.send(result)
             }
         }
 

@@ -3,8 +3,10 @@ package io.github.paulsnuff.betternightlight.ui.screens.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -21,6 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Palette
@@ -30,6 +34,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +77,12 @@ private val AppLanguage.titleRes: Int
             AppLanguage.POLISH -> R.string.settings_language_pl
         }
 
+private const val BACKUP_MIME_TYPE = "application/json"
+private const val BACKUP_FILE_NAME = "betternightlight-settings.json"
+
+// Some file providers (e.g. Drive) report .json files as text or binary.
+private val BACKUP_OPEN_MIME_TYPES = arrayOf("application/json", "text/*", "application/octet-stream")
+
 private val TemperatureMethod.titleRes: Int
     get() =
         when (this) {
@@ -86,12 +97,27 @@ fun SettingsRoute(
     contentBottomPadding: Dp = 0.dp,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.backupResults.collect { result ->
+            val message =
+                when (result) {
+                    BackupResult.ExportSucceeded -> context.getString(R.string.settings_backup_export_done)
+                    BackupResult.ImportSucceeded -> context.getString(R.string.settings_backup_import_done)
+                    is BackupResult.Failed ->
+                        context.getString(R.string.settings_backup_failed, result.reason.orEmpty())
+                }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
     SettingsScreen(
         uiState = uiState,
         onThemeModeChange = viewModel::updateThemeMode,
         onDynamicColorChange = viewModel::updateDynamicColor,
         onLanguageChange = viewModel::updateLanguage,
         onTemperatureMethodChange = viewModel::updateTemperatureMethod,
+        onExportSettings = viewModel::exportSettings,
+        onImportSettings = viewModel::importSettings,
         modifier = modifier,
         contentBottomPadding = contentBottomPadding,
     )
@@ -104,9 +130,21 @@ fun SettingsScreen(
     onDynamicColorChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onTemperatureMethodChange: (TemperatureMethod) -> Unit,
+    onExportSettings: (Uri) -> Unit,
+    onImportSettings: (Uri) -> Unit,
     modifier: Modifier = Modifier,
     contentBottomPadding: Dp = 0.dp,
 ) {
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE),
+        ) { uri -> uri?.let(onExportSettings) }
+
+    val importLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri -> uri?.let(onImportSettings) }
+
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showTemperatureMethodDialog by remember { mutableStateOf(false) }
@@ -280,6 +318,28 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.settings_background_location_subtitle),
             onClick = ::requestBackgroundLocation,
         )
+
+        // Subsection: Backup (export / import all settings as a JSON file)
+        Text(
+            text = stringResource(R.string.settings_section_backup),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+
+        SettingsTile(
+            icon = Icons.Rounded.FileUpload,
+            title = stringResource(R.string.settings_backup_export_title),
+            subtitle = stringResource(R.string.settings_backup_export_subtitle),
+            onClick = { exportLauncher.launch(BACKUP_FILE_NAME) },
+        )
+
+        SettingsTile(
+            icon = Icons.Rounded.FileDownload,
+            title = stringResource(R.string.settings_backup_import_title),
+            subtitle = stringResource(R.string.settings_backup_import_subtitle),
+            onClick = { importLauncher.launch(BACKUP_OPEN_MIME_TYPES) },
+        )
     }
 
     // Language Selection Dialog Popup
@@ -404,6 +464,8 @@ private fun SettingsScreenPreview() {
             onDynamicColorChange = {},
             onLanguageChange = {},
             onTemperatureMethodChange = {},
+            onExportSettings = {},
+            onImportSettings = {},
         )
     }
 }

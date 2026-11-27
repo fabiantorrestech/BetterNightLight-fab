@@ -148,6 +148,14 @@
     <string name="settings_temperature_method_standard">Standardowa (limit systemu, ok. 2500 K)</string>
     <string name="settings_temperature_method_deep">Głęboka (wymaga Shizuku, poniżej 2500 K)</string>
     <string name="settings_temperature_method_deep_unavailable">Shizuku jest niedostępne, więc używana jest metoda standardowa. Metoda głęboka wróci automatycznie po uruchomieniu Shizuku.</string>
+    <string name="settings_section_backup">Kopia zapasowa</string>
+    <string name="settings_backup_export_title">Eksportuj ustawienia</string>
+    <string name="settings_backup_export_subtitle">Zapisz wszystkie ustawienia, w tym harmonogram i przybliżoną lokalizację, do pliku .json.</string>
+    <string name="settings_backup_import_title">Importuj ustawienia</string>
+    <string name="settings_backup_import_subtitle">Zastąp ustawienia tymi z pliku .json. Ustawienia, których nie ma w pliku, pozostaną bez zmian.</string>
+    <string name="settings_backup_export_done">Ustawienia wyeksportowane</string>
+    <string name="settings_backup_import_done">Ustawienia zaimportowane</string>
+    <string name="settings_backup_failed">Nie udało się: %1$s</string>
     <string name="dialog_cancel">Anuluj</string>
 
     <!-- Usługa pierwszego planu automatyzacji -->

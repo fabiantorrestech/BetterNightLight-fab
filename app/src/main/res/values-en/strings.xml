@@ -147,6 +147,14 @@
     <string name="settings_temperature_method_standard">Standard (system limit, about 2500 K)</string>
     <string name="settings_temperature_method_deep">Deep (needs Shizuku, below 2500 K)</string>
     <string name="settings_temperature_method_deep_unavailable">Shizuku isn\'t available, so the standard method is in use. Deep resumes automatically once Shizuku runs.</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_backup_export_title">Export settings</string>
+    <string name="settings_backup_export_subtitle">Save all settings, including your schedule and approximate location, to a .json file.</string>
+    <string name="settings_backup_import_title">Import settings</string>
+    <string name="settings_backup_import_subtitle">Replace your settings with the ones in a .json file. Settings the file doesn\'t contain stay as they are.</string>
+    <string name="settings_backup_export_done">Settings exported</string>
+    <string name="settings_backup_import_done">Settings imported</string>
+    <string name="settings_backup_failed">Couldn\'t complete: %1$s</string>
     <string name="dialog_cancel">Cancel</string>
 
     <!-- Automation foreground service -->

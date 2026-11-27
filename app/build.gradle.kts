@@ -73,9 +73,28 @@ android {
             keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").orNull
             keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull
         }
+
+        // Fork: the owner's PERSONAL key from the android-apps hub (ADR 2/5 there), passed as
+        // Gradle properties (ORG_GRADLE_PROJECT_PERSONAL_KEYSTORE_* via `op run`). Takes
+        // precedence over the upstream signing options when set.
+        val personalKeystore = providers.gradleProperty("PERSONAL_KEYSTORE_FILE").orNull
+        if (personalKeystore != null) {
+            create("personal") {
+                storeFile = file(personalKeystore)
+                storePassword = providers.gradleProperty("PERSONAL_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("PERSONAL_KEYSTORE_ALIAS").get()
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            // Fork: a separate app next to the released one (ADR 7 in android-apps), signed
+            // with the PERSONAL key when it's set.
+            applicationIdSuffix = ".debug"
+            signingConfigs.findByName("personal")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -85,7 +104,8 @@ android {
             )
 
             signingConfig =
-                signingConfigs.getByName("release").takeIf { it.storeFile != null }
+                signingConfigs.findByName("personal")
+                    ?: signingConfigs.getByName("release").takeIf { it.storeFile != null }
                     ?: signingConfigs.getByName("dev").takeIf { devKeystoreExists.get() }
         }
     }
