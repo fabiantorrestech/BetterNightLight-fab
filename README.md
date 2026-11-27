@@ -1,12 +1,58 @@
 <div align="center">
 
-# Better Night Light
+# Better Night Light (fab fork)
 
 <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="192" alt="Better Night Light icon"/>
 
+A fork of [paulsnuff/BetterNightLight](https://github.com/paulsnuff/BetterNightLight) that lets Night Light go **below the system's minimum color temperature**, down to 700 K.
+
 </div>
 
-## Installation
+## What this fork changes
+
+Some ROMs clamp Night Light to a minimum color temperature (2500 K on the Nothing Phone (3)). Upstream writes the temperature as a system setting, which the system clamps, so anything below that minimum looks the same as the native slider at its maximum. This fork adds a second way to write the temperature that the system does not clamp.
+
+| | Original | This fork |
+|---|---|---|
+| Color temperature range | 1000 K – 6500 K | **700 K – 6500 K** |
+| How the temperature is written | `Settings.Secure` value only, clamped by the system | Choice of **Standard** (original) or **Deep** (not clamped) |
+| Below the system minimum (e.g. 2500 K) | No visible change | **Applied with Deep** |
+| When Shizuku isn't running | — | Deep falls back to Standard, shows a warning in Settings, and retries every minute |
+
+### Temperature method (Settings → Temperature method)
+
+- **Standard:** the original behavior. It writes `night_display_color_temperature`, which the system clamps to its configured range.
+- **Deep:** calls the system's Night Light service directly (`IColorDisplayManager.setNightDisplayColorTemperature`) through Shizuku. The call runs as the shell user, which holds `CONTROL_DISPLAY_COLOR_TRANSFORMS`, and is not clamped.
+  - Requires **Shizuku** (or a compatible alternative such as Shizuku+) to be running. Granting the permission once over ADB or root is enough for Standard, but not for Deep.
+  - The helper process stays bound while the app runs, rather than starting a new one every minute.
+
+### Limits to know
+
+- **Night Light can't make the screen red.** Android's Night Light keeps red at full and lowers only green and blue. Even at 0 K, its formula leaves green at about 39%, so very low temperatures look amber or orange rather than red.
+- **700 K is the floor.** At about 670 K the formula's blue value reaches zero and then goes negative, which gives unpredictable results.
+- **Other color changes can reset it briefly.** Turning on color correction (or similar settings) makes the system re-apply its clamped value. The app restores the Deep value on its next minute-long tick.
+- **Same app ID as the original, different signing key.** Uninstall the original app before installing this fork. Your settings won't carry over.
+
+### Tested on
+
+- Nothing Phone (3), Nothing OS 5.0 (Android 17), with Shizuku+.
+
+### Building
+
+```sh
+./gradlew assembleDebug     # debug build
+./gradlew assembleRelease   # release build: set SIGNING_STORE_FILE, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD
+```
+
+---
+
+# Original README (upstream)
+
+> Features this fork changes are ~~struck through~~, with the fork's behavior noted below them.
+
+## ~~Installation~~
+
+> **Fork:** these links install the **original** app, not this fork. Build this fork from source (see [Building](#building)).
 
 <div align="center">
 
@@ -21,6 +67,8 @@
   - **ADB**
   - **Shizuku** (or compatible alternatives)
   - **Root** access
+
+> **Fork:** the Deep temperature method also needs Shizuku running.
 
 > [!WARNING]
 > This app has only been tested on emulators and a Pixel 10 Pro. Use it at your own risk.
@@ -41,7 +89,8 @@
   - **Base** phase covering the main part of the night,
   - **Boost** phase with a stronger filter later at night,
   - **Force off** phase after which the filter stays off.
-- **Adjustable strength** - set the color temperature anywhere from 1000 K to 6500 K, for each phase separately.
+- ~~**Adjustable strength** - set the color temperature anywhere from 1000 K to 6500 K, for each phase separately.~~
+  - **Fork:** 700 K to 6500 K for each phase separately. Below the system's minimum, only the Deep method has a visible effect.
 - **Smooth transitions** - apply changes instantly or ramp gradually across the night.
 - **Reliable automation** - a foreground service keeps the schedule up to date, backed by periodic work as a safety net. Everything restarts automatically after a reboot.
 
