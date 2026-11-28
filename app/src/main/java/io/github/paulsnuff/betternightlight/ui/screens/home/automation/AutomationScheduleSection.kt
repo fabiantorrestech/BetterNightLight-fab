@@ -99,7 +99,7 @@ internal fun AutomationScheduleSection(
         label = "scheduleExpandRotation",
     )
 
-    val summary =
+    val baseSummary =
         when (schedule.trigger) {
             AutomationTrigger.MANUAL -> {
                 stringResource(
@@ -112,6 +112,12 @@ internal fun AutomationScheduleSection(
             AutomationTrigger.LOCATION -> {
                 stringResource(R.string.home_automation_trigger_location_title)
             }
+        }
+    val summary =
+        if (schedule.dayOverrides.values.any { !it.isEmpty }) {
+            stringResource(R.string.home_automation_schedule_days_differ, baseSummary)
+        } else {
+            baseSummary
         }
 
     Card(
@@ -251,6 +257,11 @@ internal fun AutomationScheduleSection(
                             )
                         }
                     }
+
+                    DayOverridesSection(
+                        schedule = schedule,
+                        onDayOverrideChange = actions.onDayOverrideChange,
+                    )
                 }
             }
         }

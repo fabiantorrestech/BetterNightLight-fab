@@ -10,10 +10,12 @@ import io.github.paulsnuff.betternightlight.domain.TEMPERATURE_MIN_KELVIN
 import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSource
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
+import io.github.paulsnuff.betternightlight.domain.model.DayOverride
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import org.json.JSONException
 import org.json.JSONObject
+import java.time.DayOfWeek
 import java.time.Instant
 
 /**
@@ -27,6 +29,7 @@ data class SettingsBackup(
     val dynamicColor: Boolean? = null,
     val language: AppLanguage? = null,
     val temperatureMethod: TemperatureMethod? = null,
+    val timeFormat: TimeFormat? = null,
     val schedule: ScheduleBackup? = null,
 )
 
@@ -45,6 +48,8 @@ data class ScheduleBackup(
     val phaseTransition: PhaseTransition? = null,
     val offEnabled: Boolean? = null,
     val offTime: TimeOfDay? = null,
+    /** All weekday overrides; when present it replaces the current set (an empty object clears it). */
+    val dayOverrides: Map<DayOfWeek, DayOverride>? = null,
 ) {
     /** Returns [current] with every field present in the file replaced. */
     fun applyTo(current: AutomationSchedule): AutomationSchedule =
@@ -63,6 +68,7 @@ data class ScheduleBackup(
             phaseTransition = phaseTransition ?: current.phaseTransition,
             offEnabled = offEnabled ?: current.offEnabled,
             offTime = offTime ?: current.offTime,
+            dayOverrides = dayOverrides ?: current.dayOverrides,
         )
 }
 
@@ -97,6 +103,7 @@ object SettingsBackupCodec {
                 .put("dynamicColor", preferences.dynamicColor)
                 .put("language", preferences.language.name)
                 .put("temperatureMethod", preferences.temperatureMethod.name)
+                .put("timeFormat", preferences.timeFormat.name)
 
         val scheduleJson =
             JSONObject()
@@ -114,6 +121,7 @@ object SettingsBackupCodec {
                 .put("phaseTransition", schedule.phaseTransition.name)
                 .put("offEnabled", schedule.offEnabled)
                 .put("offMinutes", schedule.offTime.minutes)
+                .put("dayOverrides", DayOverridesJson.encode(schedule.dayOverrides))
 
         return JSONObject()
             .put(KEY_FORMAT, FORMAT)
@@ -147,6 +155,7 @@ object SettingsBackupCodec {
             dynamicColor = preferences?.booleanOrNull("dynamicColor"),
             language = preferences?.enumOrNull<AppLanguage>("language"),
             temperatureMethod = preferences?.enumOrNull<TemperatureMethod>("temperatureMethod"),
+            timeFormat = preferences?.enumOrNull<TimeFormat>("timeFormat"),
             schedule = schedule?.let(::decodeSchedule),
         )
     }
@@ -174,7 +183,20 @@ object SettingsBackupCodec {
             phaseTransition = json.enumOrNull<PhaseTransition>("phaseTransition"),
             offEnabled = json.booleanOrNull("offEnabled"),
             offTime = json.timeOrNull("offMinutes"),
+            dayOverrides = json.dayOverridesOrNull("dayOverrides"),
         )
+
+    private fun JSONObject.dayOverridesOrNull(key: String): Map<DayOfWeek, DayOverride>? {
+        if (!has(key) || isNull(key)) return null
+        val overridesJson =
+            optJSONObject(key)
+                ?: throw SettingsBackupFormatException("$key must be an object")
+        return try {
+            DayOverridesJson.decode(overridesJson)
+        } catch (e: IllegalArgumentException) {
+            throw SettingsBackupFormatException("$key: ${e.message}")
+        }
+    }
 
     private inline fun <reified T : Enum<T>> JSONObject.enumOrNull(key: String): T? {
         if (!has(key) || isNull(key)) return null

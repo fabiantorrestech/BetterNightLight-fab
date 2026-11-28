@@ -18,13 +18,16 @@ import io.github.paulsnuff.betternightlight.domain.MINUTES_PER_DAY
 import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSource
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
+import io.github.paulsnuff.betternightlight.domain.model.DayOverride
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONObject
 import java.io.IOException
+import java.time.DayOfWeek
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,6 +41,7 @@ data class UserPreferences(
     val dynamicColor: Boolean,
     val language: AppLanguage,
     val temperatureMethod: TemperatureMethod,
+    val timeFormat: TimeFormat,
 )
 
 interface UserPreferencesRepository {
@@ -51,6 +55,8 @@ interface UserPreferencesRepository {
     suspend fun updateLanguage(language: AppLanguage)
 
     suspend fun updateTemperatureMethod(method: TemperatureMethod)
+
+    suspend fun updateTimeFormat(timeFormat: TimeFormat)
 
     suspend fun updateAutomationSchedule(schedule: AutomationSchedule)
 
@@ -68,6 +74,7 @@ private object PreferencesKeys {
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val LANGUAGE = stringPreferencesKey("language")
     val TEMPERATURE_METHOD = stringPreferencesKey("temperature_method")
+    val TIME_FORMAT = stringPreferencesKey("time_format")
     val WIZARD_COMPLETED = booleanPreferencesKey("wizard_completed")
 
     val AUTOMATION_ENABLED = booleanPreferencesKey("automation_enabled")
@@ -85,6 +92,7 @@ private object PreferencesKeys {
     val AUTOMATION_PHASE_TRANSITION = stringPreferencesKey("automation_phase_transition")
     val AUTOMATION_OFF_ENABLED = booleanPreferencesKey("automation_off_enabled")
     val AUTOMATION_OFF_MINUTES = intPreferencesKey("automation_off_minutes")
+    val AUTOMATION_DAY_OVERRIDES = stringPreferencesKey("automation_day_overrides")
 
     val LAST_LOCATION_REFRESH_MILLIS = longPreferencesKey("last_location_refresh_millis")
 }
@@ -114,12 +122,19 @@ class UserPreferencesRepositoryImpl
                         language = preferences.readEnum(PreferencesKeys.LANGUAGE, AppLanguage.AUTO),
                         temperatureMethod =
                             preferences.readEnum(PreferencesKeys.TEMPERATURE_METHOD, TemperatureMethod.STANDARD),
+                        timeFormat = preferences.readEnum(PreferencesKeys.TIME_FORMAT, TimeFormat.TWENTY_FOUR_HOUR),
                     )
                 }
 
         override suspend fun updateTemperatureMethod(method: TemperatureMethod) {
             dataStore.edit { preferences ->
                 preferences[PreferencesKeys.TEMPERATURE_METHOD] = method.name
+            }
+        }
+
+        override suspend fun updateTimeFormat(timeFormat: TimeFormat) {
+            dataStore.edit { preferences ->
+                preferences[PreferencesKeys.TIME_FORMAT] = timeFormat.name
             }
         }
 
@@ -176,6 +191,14 @@ class UserPreferencesRepositoryImpl
                 preferences[PreferencesKeys.AUTOMATION_PHASE_TRANSITION] = schedule.phaseTransition.name
                 preferences[PreferencesKeys.AUTOMATION_OFF_ENABLED] = schedule.offEnabled
                 preferences[PreferencesKeys.AUTOMATION_OFF_MINUTES] = schedule.offTime.minutes
+
+                val dayOverrides = schedule.dayOverrides.filterValues { !it.isEmpty }
+                if (dayOverrides.isNotEmpty()) {
+                    preferences[PreferencesKeys.AUTOMATION_DAY_OVERRIDES] =
+                        DayOverridesJson.encode(dayOverrides).toString()
+                } else {
+                    preferences.remove(PreferencesKeys.AUTOMATION_DAY_OVERRIDES)
+                }
             }
         }
 
@@ -259,5 +282,12 @@ private fun Preferences.toAutomationSchedule(): AutomationSchedule {
                 PreferencesKeys.AUTOMATION_OFF_MINUTES,
                 default = DEFAULT_OFF_TIME,
             ),
+        dayOverrides = readDayOverrides(this),
     )
+}
+
+/** This app writes the value itself, so an unreadable one shouldn't happen; treat it as no overrides. */
+private fun readDayOverrides(preferences: Preferences): Map<DayOfWeek, DayOverride> {
+    val raw = preferences[PreferencesKeys.AUTOMATION_DAY_OVERRIDES] ?: return emptyMap()
+    return runCatching { DayOverridesJson.decode(JSONObject(raw)) }.getOrDefault(emptyMap())
 }

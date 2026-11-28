@@ -162,4 +162,22 @@
     <string name="notification_channel_name">Automatyzacja Night Light</string>
     <string name="notification_title">Automatyczny Night Light aktywny</string>
     <string name="notification_text">Dostosowuje Night Light zgodnie z harmonogramem.</string>
+
+    <!-- Fork: per-day schedule and time format -->
+    <string name="home_automation_days_title">Dostosuj według dni</string>
+    <string name="home_automation_days_subtitle">Dotknij dnia, aby ustawić mu własne godziny. Noc liczy się do dnia, w którym się zaczyna.</string>
+    <string name="home_automation_day_customized">%1$s, dostosowany</string>
+    <string name="home_automation_day_custom_times">Własne godziny początku i końca</string>
+    <string name="home_automation_day_times_location">Wschód i zachód słońca wyznaczają godziny każdego dnia.</string>
+    <string name="home_automation_day_off_default">Domyślnie (%1$s)</string>
+    <string name="home_automation_day_off_default_at">wyłączenie o %1$s</string>
+    <string name="home_automation_day_off_default_none">brak</string>
+    <string name="home_automation_day_off_never">Nie wyłączaj</string>
+    <string name="home_automation_day_off_custom">Wyłącz o własnej godzinie</string>
+    <string name="home_automation_day_reset">Użyj domyślnych dla tego dnia</string>
+    <string name="home_automation_day_save">Zapisz</string>
+    <string name="home_automation_schedule_days_differ">%1$s · niektóre dni się różnią</string>
+    <string name="settings_time_format_title">Format czasu</string>
+    <string name="settings_time_format_24">24-godzinny (21:30)</string>
+    <string name="settings_time_format_12">12-godzinny (9:30 PM)</string>
 </resources>

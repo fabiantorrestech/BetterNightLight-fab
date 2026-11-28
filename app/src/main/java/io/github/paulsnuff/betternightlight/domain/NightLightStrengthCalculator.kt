@@ -2,6 +2,8 @@ package io.github.paulsnuff.betternightlight.domain
 
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
+import io.github.paulsnuff.betternightlight.domain.model.forNightOf
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -45,9 +47,40 @@ fun nightWindowMinutes(
         }
     }
 
+/**
+ * The Kelvin to apply now, or null when Night Light should be off.
+ *
+ * Fork: with per-weekday overrides, a night belongs to the day it starts on. Before
+ * midnight's end time, the night that started yesterday (with yesterday's override) is
+ * still running; otherwise tonight's schedule applies. Without overrides both are the
+ * same schedule, so this matches upstream exactly.
+ */
 fun computeCurrentNightLightStrength(
     schedule: AutomationSchedule,
     resolvedBoostKelvin: Int = resolvedBoostKelvin(schedule),
+    nowMinute: Int,
+    today: DayOfWeek,
+): Int? {
+    val lastNight = schedule.forNightOf(today.minus(1))
+    val (lastNightStart, lastNightEnd) = nightWindowMinutes(lastNight)
+    val lastNightCrossesMidnight = lastNightStart > lastNightEnd
+    if (lastNightCrossesMidnight && nowMinute < lastNightEnd) {
+        return computeStrengthForNight(lastNight, resolvedBoostKelvin, nowMinute)
+    }
+
+    val tonight = schedule.forNightOf(today)
+    val (tonightStart, tonightEnd) = nightWindowMinutes(tonight)
+    val isTonightsMorningPart = tonightStart > tonightEnd && nowMinute < tonightEnd
+    if (isTonightsMorningPart) {
+        // These minutes belong to the night that started yesterday, which has already ended.
+        return null
+    }
+    return computeStrengthForNight(tonight, resolvedBoostKelvin, nowMinute)
+}
+
+private fun computeStrengthForNight(
+    schedule: AutomationSchedule,
+    resolvedBoostKelvin: Int,
     nowMinute: Int,
 ): Int? {
     val (baseStartMinutes, baseEndMinutes) = nightWindowMinutes(schedule)

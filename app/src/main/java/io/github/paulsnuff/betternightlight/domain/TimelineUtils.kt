@@ -193,15 +193,23 @@ internal fun computeEffectiveKelvin(input: EffectiveKelvinInput): Int? {
 
         TimelineSegmentType.BASE -> {
             if (input.boostEnabled && input.phaseTransition == PhaseTransition.GRADUAL) {
-                val nightStart = currentSegment.start
+                // Fork fix: ramp from the real night start, not the segment start. After
+                // midnight the base segment starts at 0, which restarted the ramp.
+                val nightStart = input.baseStartMinutes
+                val now =
+                    if (input.nowMinute >= nightStart) {
+                        input.nowMinute
+                    } else {
+                        input.nowMinute + MINUTES_PER_DAY
+                    }
                 val boostStart =
                     if (input.boostStartMinutes > nightStart) {
                         input.boostStartMinutes
                     } else {
                         input.boostStartMinutes + MINUTES_PER_DAY
                     }
-                if (boostStart > nightStart && input.nowMinute < boostStart) {
-                    val progress = (input.nowMinute - nightStart).toFloat() / (boostStart - nightStart)
+                if (boostStart > nightStart && now < boostStart) {
+                    val progress = (now - nightStart).toFloat() / (boostStart - nightStart)
                     val interpolated = (input.baseKelvin + (input.boostKelvin - input.baseKelvin) * progress).toInt()
                     return interpolated.coerceIn(
                         minOf(input.baseKelvin, input.boostKelvin),

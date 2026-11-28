@@ -161,4 +161,22 @@
     <string name="notification_channel_name">Night Light automation</string>
     <string name="notification_title">Automatic Night Light active</string>
     <string name="notification_text">Adjusting Night Light according to your schedule.</string>
+
+    <!-- Fork: per-day schedule and time format -->
+    <string name="home_automation_days_title">Customize by day</string>
+    <string name="home_automation_days_subtitle">Tap a day to give it its own times. A night counts for the day it starts on.</string>
+    <string name="home_automation_day_customized">%1$s, customized</string>
+    <string name="home_automation_day_custom_times">Custom start and end times</string>
+    <string name="home_automation_day_times_location">Sunrise and sunset set the start and end times every day.</string>
+    <string name="home_automation_day_off_default">Default (%1$s)</string>
+    <string name="home_automation_day_off_default_at">off at %1$s</string>
+    <string name="home_automation_day_off_default_none">none</string>
+    <string name="home_automation_day_off_never">Don\'t force off</string>
+    <string name="home_automation_day_off_custom">Force off at a custom time</string>
+    <string name="home_automation_day_reset">Use default for this day</string>
+    <string name="home_automation_day_save">Save</string>
+    <string name="home_automation_schedule_days_differ">%1$s · some days differ</string>
+    <string name="settings_time_format_title">Time format</string>
+    <string name="settings_time_format_24">24-hour (21:30)</string>
+    <string name="settings_time_format_12">12-hour (9:30 PM)</string>
 </resources>

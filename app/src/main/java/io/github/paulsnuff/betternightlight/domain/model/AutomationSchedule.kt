@@ -5,6 +5,7 @@ import io.github.paulsnuff.betternightlight.domain.DEFAULT_MANUAL_END
 import io.github.paulsnuff.betternightlight.domain.DEFAULT_MANUAL_START
 import io.github.paulsnuff.betternightlight.domain.DEFAULT_OFF_TIME
 import io.github.paulsnuff.betternightlight.domain.DEFAULT_SCHEDULE_TEMPERATURE_KELVIN
+import java.time.DayOfWeek
 
 enum class AutomationTrigger {
     MANUAL,
@@ -36,4 +37,6 @@ data class AutomationSchedule(
     val phaseTransition: PhaseTransition = PhaseTransition.GRADUAL,
     val offEnabled: Boolean = false,
     val offTime: TimeOfDay = DEFAULT_OFF_TIME,
+    /** Fork: per-weekday changes to the times above; see [forNightOf]. */
+    val dayOverrides: Map<DayOfWeek, DayOverride> = emptyMap(),
 )

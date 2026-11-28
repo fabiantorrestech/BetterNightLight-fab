@@ -19,6 +19,7 @@ import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSourc
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
+import io.github.paulsnuff.betternightlight.domain.model.DayOverride
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import io.github.paulsnuff.betternightlight.domain.resolvedBoostKelvin
 import kotlinx.coroutines.Job
@@ -35,6 +36,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -159,6 +162,7 @@ class HomeViewModel
                             schedule = schedule,
                             resolvedBoostKelvin = resolvedBoostKelvin(schedule),
                             nowMinute = currentMinute,
+                            today = LocalDate.now(clock).dayOfWeek,
                         ),
                 )
             }.stateIn(
@@ -278,6 +282,22 @@ class HomeViewModel
             minute: Int,
         ) {
             updateAutomationSchedule { it.copy(offTime = TimeOfDay.of(hour, minute)) }
+        }
+
+        /** Sets one weekday's changes to the default schedule; null or empty restores the default. */
+        fun setDayOverride(
+            day: DayOfWeek,
+            override: DayOverride?,
+        ) {
+            updateAutomationSchedule {
+                val overrides =
+                    if (override == null || override.isEmpty) {
+                        it.dayOverrides - day
+                    } else {
+                        it.dayOverrides + (day to override)
+                    }
+                it.copy(dayOverrides = overrides)
+            }
         }
 
         fun fetchDeviceLocation() {

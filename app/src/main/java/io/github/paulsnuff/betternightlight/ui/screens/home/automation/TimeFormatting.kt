@@ -7,6 +7,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.paulsnuff.betternightlight.domain.SunTimesCalculator
 import io.github.paulsnuff.betternightlight.domain.SunTimesInfo
 import io.github.paulsnuff.betternightlight.domain.currentDateFlow
+import io.github.paulsnuff.betternightlight.ui.components.LocalTimeFormat
+import io.github.paulsnuff.betternightlight.ui.components.formatClockTime
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -28,17 +30,19 @@ internal fun rememberSunTimes(
     }
 }
 
+@Composable
 internal fun formatTime(
     hour: Int,
     minute: Int,
-): String = String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
+): String = formatClockTime(hour, minute, LocalTimeFormat.current)
 
+@Composable
 internal fun formatSunTime(
     dateTime: ZonedDateTime?,
     unavailable: String,
-): String =
-    dateTime?.let {
-        String.format(Locale.getDefault(), "%02d:%02d", it.hour, it.minute)
-    } ?: unavailable
+): String {
+    val format = LocalTimeFormat.current
+    return dateTime?.let { formatClockTime(it.hour, it.minute, format) } ?: unavailable
+}
 
 internal fun formatCoordinate(value: Double): String = String.format(Locale.US, "%.2f", value)

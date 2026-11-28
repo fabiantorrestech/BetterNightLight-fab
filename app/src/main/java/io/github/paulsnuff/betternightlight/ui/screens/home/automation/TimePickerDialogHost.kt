@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.paulsnuff.betternightlight.R
+import io.github.paulsnuff.betternightlight.data.TimeFormat
+import io.github.paulsnuff.betternightlight.ui.components.LocalTimeFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +32,7 @@ internal fun TimePickerDialogHost(
             rememberTimePickerState(
                 initialHour = initialHour,
                 initialMinute = initialMinute,
-                is24Hour = true,
+                is24Hour = LocalTimeFormat.current == TimeFormat.TWENTY_FOUR_HOUR,
             )
         TimePickerDialog(
             onDismissRequest = onDismiss,

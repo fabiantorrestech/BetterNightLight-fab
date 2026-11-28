@@ -76,6 +76,7 @@ fun HomeRoute(
                 onPhaseTransitionChange = viewModel::setPhaseTransition,
                 onOffEnabledChange = viewModel::setOffEnabled,
                 onOffTimeChange = viewModel::setOffTime,
+                onDayOverrideChange = viewModel::setDayOverride,
             )
         }
 

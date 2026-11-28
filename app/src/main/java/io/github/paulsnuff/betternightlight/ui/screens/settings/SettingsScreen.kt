@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +57,7 @@ import io.github.paulsnuff.betternightlight.R
 import io.github.paulsnuff.betternightlight.data.AppLanguage
 import io.github.paulsnuff.betternightlight.data.AppThemeMode
 import io.github.paulsnuff.betternightlight.data.TemperatureMethod
+import io.github.paulsnuff.betternightlight.data.TimeFormat
 import io.github.paulsnuff.betternightlight.ui.components.AppSwitch
 import io.github.paulsnuff.betternightlight.ui.components.IconBubble
 import io.github.paulsnuff.betternightlight.ui.components.SingleChoiceDialog
@@ -82,6 +84,13 @@ private const val BACKUP_FILE_NAME = "betternightlight-settings.json"
 
 // Some file providers (e.g. Drive) report .json files as text or binary.
 private val BACKUP_OPEN_MIME_TYPES = arrayOf("application/json", "text/*", "application/octet-stream")
+
+private val TimeFormat.titleRes: Int
+    get() =
+        when (this) {
+            TimeFormat.TWENTY_FOUR_HOUR -> R.string.settings_time_format_24
+            TimeFormat.TWELVE_HOUR -> R.string.settings_time_format_12
+        }
 
 private val TemperatureMethod.titleRes: Int
     get() =
@@ -116,6 +125,7 @@ fun SettingsRoute(
         onDynamicColorChange = viewModel::updateDynamicColor,
         onLanguageChange = viewModel::updateLanguage,
         onTemperatureMethodChange = viewModel::updateTemperatureMethod,
+        onTimeFormatChange = viewModel::updateTimeFormat,
         onExportSettings = viewModel::exportSettings,
         onImportSettings = viewModel::importSettings,
         modifier = modifier,
@@ -130,6 +140,7 @@ fun SettingsScreen(
     onDynamicColorChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onTemperatureMethodChange: (TemperatureMethod) -> Unit,
+    onTimeFormatChange: (TimeFormat) -> Unit,
     onExportSettings: (Uri) -> Unit,
     onImportSettings: (Uri) -> Unit,
     modifier: Modifier = Modifier,
@@ -148,6 +159,7 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showTemperatureMethodDialog by remember { mutableStateOf(false) }
+    var showTimeFormatDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     fun openBatteryOptimizationSettings() {
@@ -241,6 +253,14 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_theme_title),
             subtitle = stringResource(uiState.themeMode.titleRes),
             onClick = { showThemeDialog = true },
+        )
+
+        // Time format tile (24-hour default, 12-hour AM/PM)
+        SettingsTile(
+            icon = Icons.Rounded.AccessTime,
+            title = stringResource(R.string.settings_time_format_title),
+            subtitle = stringResource(uiState.timeFormat.titleRes),
+            onClick = { showTimeFormatDialog = true },
         )
 
         // Temperature method tile (Standard settings write vs Deep Shizuku call)
@@ -374,6 +394,22 @@ fun SettingsScreen(
         )
     }
 
+    // Time Format Selection Dialog Popup
+    if (showTimeFormatDialog) {
+        SingleChoiceDialog(
+            title = stringResource(R.string.settings_time_format_title),
+            icon = Icons.Rounded.AccessTime,
+            options = TimeFormat.entries,
+            selected = uiState.timeFormat,
+            optionLabel = { stringResource(it.titleRes) },
+            onSelect = {
+                onTimeFormatChange(it)
+                showTimeFormatDialog = false
+            },
+            onDismiss = { showTimeFormatDialog = false },
+        )
+    }
+
     // Temperature Method Selection Dialog Popup
     if (showTemperatureMethodDialog) {
         SingleChoiceDialog(
@@ -464,6 +500,7 @@ private fun SettingsScreenPreview() {
             onDynamicColorChange = {},
             onLanguageChange = {},
             onTemperatureMethodChange = {},
+            onTimeFormatChange = {},
             onExportSettings = {},
             onImportSettings = {},
         )

@@ -22,3 +22,12 @@ enum class TemperatureMethod {
     /** Direct IColorDisplayManager call through Shizuku; can go below the system minimum. */
     DEEP,
 }
+
+/** How times are shown in the app. */
+enum class TimeFormat {
+    /** 24-hour clock, e.g. 21:30 (default). */
+    TWENTY_FOUR_HOUR,
+
+    /** 12-hour clock with AM/PM, e.g. 9:30 PM. */
+    TWELVE_HOUR,
+}

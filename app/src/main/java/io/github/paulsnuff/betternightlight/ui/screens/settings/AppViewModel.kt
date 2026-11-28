@@ -17,6 +17,7 @@ import io.github.paulsnuff.betternightlight.data.PermissionGate
 import io.github.paulsnuff.betternightlight.data.SelectableNightLightController
 import io.github.paulsnuff.betternightlight.data.SettingsBackupManager
 import io.github.paulsnuff.betternightlight.data.TemperatureMethod
+import io.github.paulsnuff.betternightlight.data.TimeFormat
 import io.github.paulsnuff.betternightlight.data.UserPreferencesRepository
 import io.github.paulsnuff.betternightlight.domain.NightLightAutomationManager
 import io.github.paulsnuff.betternightlight.shizuku.ShizukuColorWorkerConnection
@@ -37,6 +38,7 @@ data class AppUiState(
     val language: AppLanguage = AppLanguage.AUTO,
     val temperatureMethod: TemperatureMethod = TemperatureMethod.STANDARD,
     val deepUnavailable: Boolean = false,
+    val timeFormat: TimeFormat = TimeFormat.TWENTY_FOUR_HOUR,
 )
 
 sealed interface BackupResult {
@@ -77,6 +79,7 @@ class AppViewModel
                     language = prefs.language,
                     temperatureMethod = prefs.temperatureMethod,
                     deepUnavailable = deepUnavailable && prefs.temperatureMethod == TemperatureMethod.DEEP,
+                    timeFormat = prefs.timeFormat,
                 )
             }.stateIn(
                     scope = viewModelScope,
@@ -129,6 +132,12 @@ class AppViewModel
         fun updateDynamicColor(dynamicColor: Boolean) {
             viewModelScope.launch {
                 preferencesRepository.updateDynamicColor(dynamicColor)
+            }
+        }
+
+        fun updateTimeFormat(timeFormat: TimeFormat) {
+            viewModelScope.launch {
+                preferencesRepository.updateTimeFormat(timeFormat)
             }
         }
 

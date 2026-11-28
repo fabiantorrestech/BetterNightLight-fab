@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
-import java.time.LocalTime
+import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -119,11 +119,12 @@ class NightLightAutomationManager
         }
 
         private fun computeStrength(schedule: AutomationSchedule): Int? {
-            val now = LocalTime.now(clock)
+            val now = LocalDateTime.now(clock)
             return computeCurrentNightLightStrength(
                 schedule = schedule,
                 resolvedBoostKelvin = resolvedBoostKelvin(schedule),
                 nowMinute = now.hour * 60 + now.minute,
+                today = now.dayOfWeek,
             )
         }
     }

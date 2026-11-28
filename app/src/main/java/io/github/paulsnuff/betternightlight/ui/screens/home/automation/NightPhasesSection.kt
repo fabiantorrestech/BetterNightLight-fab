@@ -71,7 +71,9 @@ import io.github.paulsnuff.betternightlight.domain.shiftSegmentsToNoonView
 import io.github.paulsnuff.betternightlight.ui.components.AppSwitch
 import io.github.paulsnuff.betternightlight.ui.components.IconBubble
 import io.github.paulsnuff.betternightlight.ui.components.SelectableCard
+import io.github.paulsnuff.betternightlight.ui.components.LocalTimeFormat
 import io.github.paulsnuff.betternightlight.ui.components.TimePickerRow
+import io.github.paulsnuff.betternightlight.ui.components.formatTimelineHour
 import io.github.paulsnuff.betternightlight.ui.components.selectableRowColors
 import io.github.paulsnuff.betternightlight.ui.screens.home.AutomationActions
 import io.github.paulsnuff.betternightlight.ui.theme.BetterNightLightTheme
@@ -355,6 +357,9 @@ private fun NightPhasesTimeline(
     legendEntries: List<Pair<Color, String>>,
 ) {
     val shifted = remember(segments) { shiftSegmentsToNoonView(segments) }
+    val timeFormat = LocalTimeFormat.current
+    val noonLabel = formatTimelineHour(12, timeFormat)
+    val midnightLabel = formatTimelineHour(0, timeFormat)
 
     @Composable
     fun colorFor(type: TimelineSegmentType): Color =
@@ -396,7 +401,7 @@ private fun NightPhasesTimeline(
                 }
 
                 Text(
-                    text = "12",
+                    text = noonLabel,
                     style =
                         MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Medium,
@@ -409,7 +414,7 @@ private fun NightPhasesTimeline(
                             .padding(start = 4.dp),
                 )
                 Text(
-                    text = "24",
+                    text = midnightLabel,
                     style =
                         MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Medium,
@@ -419,7 +424,7 @@ private fun NightPhasesTimeline(
                     modifier = Modifier.align(Alignment.Center),
                 )
                 Text(
-                    text = "12",
+                    text = noonLabel,
                     style =
                         MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Medium,

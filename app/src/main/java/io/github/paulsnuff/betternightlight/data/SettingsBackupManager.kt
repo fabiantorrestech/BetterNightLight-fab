@@ -59,6 +59,7 @@ class SettingsBackupManager
             backup.dynamicColor?.let { userPreferencesRepository.updateDynamicColor(it) }
             backup.language?.let { userPreferencesRepository.updateLanguage(it) }
             backup.temperatureMethod?.let { userPreferencesRepository.updateTemperatureMethod(it) }
+            backup.timeFormat?.let { userPreferencesRepository.updateTimeFormat(it) }
             backup.schedule?.let { scheduleBackup ->
                 val current = userPreferencesRepository.automationScheduleFlow.first()
                 userPreferencesRepository.updateAutomationSchedule(scheduleBackup.applyTo(current))

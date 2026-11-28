@@ -36,6 +36,7 @@ import io.github.paulsnuff.betternightlight.ui.navigation.bottomBarNestedScroll
 import io.github.paulsnuff.betternightlight.ui.navigation.rememberBottomBarHideController
 import io.github.paulsnuff.betternightlight.ui.screens.about.AboutRoute
 import io.github.paulsnuff.betternightlight.ui.screens.home.HomeRoute
+import io.github.paulsnuff.betternightlight.ui.components.LocalTimeFormat
 import io.github.paulsnuff.betternightlight.ui.screens.settings.AppViewModel
 import io.github.paulsnuff.betternightlight.ui.screens.settings.SettingsRoute
 import io.github.paulsnuff.betternightlight.ui.theme.BetterNightLightTheme
@@ -102,6 +103,7 @@ fun AppRoot(viewModel: AppViewModel = hiltViewModel()) {
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedConfiguration,
         LocalLayoutDirection provides layoutDirection,
+        LocalTimeFormat provides uiState.timeFormat,
     ) {
         BetterNightLightTheme(
             darkTheme = isDark,
