@@ -180,4 +180,25 @@
     <string name="settings_time_format_title">Format czasu</string>
     <string name="settings_time_format_24">24-godzinny (21:30)</string>
     <string name="settings_time_format_12">12-godzinny (9:30 PM)</string>
+
+    <!-- Fork: scheduled Extra Dim -->
+    <string name="home_extra_dim_title">Dodatkowe przyciemnienie</string>
+    <string name="home_extra_dim_expand">Pokaż opcje dodatkowego przyciemnienia</string>
+    <string name="home_extra_dim_collapse">Ukryj opcje dodatkowego przyciemnienia</string>
+    <string name="home_extra_dim_summary_none">Nie zaplanowano</string>
+    <string name="home_extra_dim_column_on">Włącz</string>
+    <string name="home_extra_dim_column_off">Wyłącz</string>
+    <string name="home_extra_dim_on_title">%1$s: włączenie</string>
+    <string name="home_extra_dim_off_title">%1$s: wyłączenie</string>
+    <string name="home_extra_dim_next_day">następnego dnia</string>
+    <string name="home_extra_dim_intensity">Intensywność</string>
+    <string name="home_extra_dim_intensity_value">Około %1$d%% ciemniej</string>
+    <string name="home_extra_dim_level_value">Poziom %1$d</string>
+    <string name="home_extra_dim_manual_hint">Zaznacz godzinę, aby jej użyć. Jeśli sam przełączysz przyciemnienie, zostanie tak do następnej zaplanowanej godziny. Godzina wyłączenia wcześniejsza niż włączenia przypada na następny ranek.</string>
+    <plurals name="home_extra_dim_summary_days">
+        <item quantity="one">Zaplanowano na %d dzień</item>
+        <item quantity="few">Zaplanowano na %d dni</item>
+        <item quantity="many">Zaplanowano na %d dni</item>
+        <item quantity="other">Zaplanowano na %d dnia</item>
+    </plurals>
 </resources>

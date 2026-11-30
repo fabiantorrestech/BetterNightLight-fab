@@ -180,4 +180,23 @@
     <string name="settings_time_format_title">Time format</string>
     <string name="settings_time_format_24">24-hour (21:30)</string>
     <string name="settings_time_format_12">12-hour (9:30 PM)</string>
+
+    <!-- Fork: scheduled Extra Dim -->
+    <string name="home_extra_dim_title">Extra Dim</string>
+    <string name="home_extra_dim_expand">Show Extra Dim options</string>
+    <string name="home_extra_dim_collapse">Hide Extra Dim options</string>
+    <string name="home_extra_dim_summary_none">Not scheduled</string>
+    <string name="home_extra_dim_column_on">Turn on</string>
+    <string name="home_extra_dim_column_off">Turn off</string>
+    <string name="home_extra_dim_on_title">%1$s: turn on</string>
+    <string name="home_extra_dim_off_title">%1$s: turn off</string>
+    <string name="home_extra_dim_next_day">next day</string>
+    <string name="home_extra_dim_intensity">Intensity</string>
+    <string name="home_extra_dim_intensity_value">About %1$d%% dimmer</string>
+    <string name="home_extra_dim_level_value">Level %1$d</string>
+    <string name="home_extra_dim_manual_hint">Tick a time to use it. If you switch Extra Dim yourself, it stays that way until the next scheduled time. An off time earlier than the on time happens the next morning.</string>
+    <plurals name="home_extra_dim_summary_days">
+        <item quantity="one">Scheduled on %d day</item>
+        <item quantity="other">Scheduled on %d days</item>
+    </plurals>
 </resources>

@@ -20,6 +20,9 @@ import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import io.github.paulsnuff.betternightlight.domain.model.DayOverride
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MAX
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MIN
+import io.github.paulsnuff.betternightlight.domain.model.ExtraDimDay
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import io.github.paulsnuff.betternightlight.domain.resolvedBoostKelvin
 import kotlinx.coroutines.Job
@@ -282,6 +285,19 @@ class HomeViewModel
             minute: Int,
         ) {
             updateAutomationSchedule { it.copy(offTime = TimeOfDay.of(hour, minute)) }
+        }
+
+        fun setExtraDimDay(
+            day: DayOfWeek,
+            config: ExtraDimDay,
+        ) {
+            updateAutomationSchedule { it.copy(extraDim = it.extraDim.copy(days = it.extraDim.days + (day to config))) }
+        }
+
+        fun setExtraDimLevel(level: Int) {
+            updateAutomationSchedule {
+                it.copy(extraDim = it.extraDim.copy(level = level.coerceIn(EXTRA_DIM_LEVEL_MIN, EXTRA_DIM_LEVEL_MAX)))
+            }
         }
 
         /** Sets one weekday's changes to the default schedule; null or empty restores the default. */

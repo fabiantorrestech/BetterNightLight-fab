@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -39,7 +40,21 @@ interface NightLightOverrideRepository {
     suspend fun clearUserDisabledNightLight()
 
     suspend fun setLastAutomationActivated(activated: Boolean)
+
+    /** Fork: the Extra Dim switch the automation last applied, or null when it hasn't applied one. */
+    val lastExtraDimFlow: Flow<AppliedExtraDim?>
+
+    suspend fun setLastExtraDim(applied: AppliedExtraDim)
+
+    suspend fun clearLastExtraDim()
 }
+
+/** Fork: an Extra Dim switch applied by the automation. [eventAt] is the scheduled time, as text. */
+data class AppliedExtraDim(
+    val eventAt: String,
+    val active: Boolean,
+    val level: Int,
+)
 
 @Singleton
 class NightLightOverrideRepositoryImpl
@@ -53,6 +68,9 @@ class NightLightOverrideRepositoryImpl
             val SAVED_AUTO_MODE = intPreferencesKey("night_light_override_saved_auto_mode")
             val USER_DISABLED = booleanPreferencesKey("automation_user_disabled_night_light")
             val LAST_AUTOMATION_ACTIVATED = booleanPreferencesKey("automation_last_activated")
+            val LAST_EXTRA_DIM_EVENT = stringPreferencesKey("automation_last_extra_dim_event")
+            val LAST_EXTRA_DIM_ACTIVE = booleanPreferencesKey("automation_last_extra_dim_active")
+            val LAST_EXTRA_DIM_LEVEL = intPreferencesKey("automation_last_extra_dim_level")
         }
 
         private val preferencesFlow: Flow<Preferences> =
@@ -121,6 +139,30 @@ class NightLightOverrideRepositoryImpl
         override suspend fun setLastAutomationActivated(activated: Boolean) {
             dataStore.edit { preferences ->
                 preferences[Keys.LAST_AUTOMATION_ACTIVATED] = activated
+            }
+        }
+
+        override val lastExtraDimFlow: Flow<AppliedExtraDim?> =
+            preferencesFlow.map { preferences ->
+                val eventAt = preferences[Keys.LAST_EXTRA_DIM_EVENT] ?: return@map null
+                val active = preferences[Keys.LAST_EXTRA_DIM_ACTIVE] ?: return@map null
+                val level = preferences[Keys.LAST_EXTRA_DIM_LEVEL] ?: return@map null
+                AppliedExtraDim(eventAt = eventAt, active = active, level = level)
+            }
+
+        override suspend fun setLastExtraDim(applied: AppliedExtraDim) {
+            dataStore.edit { preferences ->
+                preferences[Keys.LAST_EXTRA_DIM_EVENT] = applied.eventAt
+                preferences[Keys.LAST_EXTRA_DIM_ACTIVE] = applied.active
+                preferences[Keys.LAST_EXTRA_DIM_LEVEL] = applied.level
+            }
+        }
+
+        override suspend fun clearLastExtraDim() {
+            dataStore.edit { preferences ->
+                preferences.remove(Keys.LAST_EXTRA_DIM_EVENT)
+                preferences.remove(Keys.LAST_EXTRA_DIM_ACTIVE)
+                preferences.remove(Keys.LAST_EXTRA_DIM_LEVEL)
             }
         }
     }

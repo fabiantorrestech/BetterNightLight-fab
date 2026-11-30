@@ -39,4 +39,6 @@ data class AutomationSchedule(
     val offTime: TimeOfDay = DEFAULT_OFF_TIME,
     /** Fork: per-weekday changes to the times above; see [forNightOf]. */
     val dayOverrides: Map<DayOfWeek, DayOverride> = emptyMap(),
+    /** Fork: when the automation turns Android's Extra Dim on; see [ExtraDimSchedule]. */
+    val extraDim: ExtraDimSchedule = ExtraDimSchedule(),
 )

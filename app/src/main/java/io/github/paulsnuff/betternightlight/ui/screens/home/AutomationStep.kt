@@ -42,6 +42,7 @@ import io.github.paulsnuff.betternightlight.ui.components.clearFocusOnTapOutside
 import io.github.paulsnuff.betternightlight.ui.components.rememberTrackedBounds
 import io.github.paulsnuff.betternightlight.ui.screens.home.automation.AutomationScheduleSection
 import io.github.paulsnuff.betternightlight.ui.screens.home.automation.AutomationToggleCard
+import io.github.paulsnuff.betternightlight.ui.screens.home.automation.ExtraDimSection
 import io.github.paulsnuff.betternightlight.ui.screens.home.automation.NightLightTemperatureSection
 import io.github.paulsnuff.betternightlight.ui.screens.home.automation.NightPhasesSection
 import io.github.paulsnuff.betternightlight.ui.screens.home.automation.TimePickerDialogHost
@@ -67,6 +68,7 @@ fun AutomationStep(
 
     var scheduleExpanded by rememberSaveable { mutableStateOf(initialScheduleExpanded) }
     var nightPhasesExpanded by rememberSaveable { mutableStateOf(initialNightPhasesExpanded) }
+    var extraDimExpanded by rememberSaveable { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
 
@@ -136,6 +138,13 @@ fun AutomationStep(
             onExpandedChange = { nightPhasesExpanded = it },
             actions = actions,
             onBoostTemperatureFieldCoordinatesChange = boostTemperatureFieldBounds.second,
+        )
+
+        ExtraDimSection(
+            schedule = schedule.extraDim,
+            expanded = extraDimExpanded,
+            onExpandedChange = { extraDimExpanded = it },
+            actions = actions,
         )
 
         CurrentStrengthCard(currentKelvin = currentKelvin)

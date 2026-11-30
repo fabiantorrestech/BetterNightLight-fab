@@ -3,6 +3,7 @@ package io.github.paulsnuff.betternightlight.ui.screens.home
 import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSource
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
 import io.github.paulsnuff.betternightlight.domain.model.DayOverride
+import io.github.paulsnuff.betternightlight.domain.model.ExtraDimDay
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import java.time.DayOfWeek
 
@@ -23,4 +24,6 @@ data class AutomationActions(
     val onOffEnabledChange: (Boolean) -> Unit = {},
     val onOffTimeChange: (hour: Int, minute: Int) -> Unit = { _, _ -> },
     val onDayOverrideChange: (DayOfWeek, DayOverride?) -> Unit = { _, _ -> },
+    val onExtraDimDayChange: (DayOfWeek, ExtraDimDay) -> Unit = { _, _ -> },
+    val onExtraDimLevelChange: (Int) -> Unit = {},
 )

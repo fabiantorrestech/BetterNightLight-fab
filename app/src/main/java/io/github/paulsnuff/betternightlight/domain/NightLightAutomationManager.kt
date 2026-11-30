@@ -1,5 +1,8 @@
 package io.github.paulsnuff.betternightlight.domain
 
+import android.util.Log
+import io.github.paulsnuff.betternightlight.data.AppliedExtraDim
+import io.github.paulsnuff.betternightlight.data.ExtraDimController
 import io.github.paulsnuff.betternightlight.data.NightLightOverrideRepository
 import io.github.paulsnuff.betternightlight.data.NightLightRepository
 import io.github.paulsnuff.betternightlight.data.SavedNightLightOverride
@@ -21,6 +24,7 @@ class NightLightAutomationManager
         private val nightLightController: NightLightController,
         private val nightLightOverrideRepository: NightLightOverrideRepository,
         private val userPreferencesRepository: UserPreferencesRepository,
+        private val extraDimController: ExtraDimController,
         private val clock: Clock,
     ) {
         private val mutex = Mutex()
@@ -38,6 +42,7 @@ class NightLightAutomationManager
                     return@withLock
                 }
                 saveOverrideIfNeeded()
+                applyExtraDim(schedule)
                 val strength = computeStrength(schedule)
                 if (strength == null) {
                     clearUserDisabledIfSet()
@@ -82,6 +87,11 @@ class NightLightAutomationManager
                     nightLightOverrideRepository.clearNightLightOverride()
                 }
                 nightLightOverrideRepository.setLastAutomationActivated(saved?.wasActivated ?: false)
+                // Fork: switch off an Extra Dim the automation turned on last.
+                if (nightLightOverrideRepository.lastExtraDimFlow.first()?.active == true) {
+                    extraDimController.apply(active = false, level = 0)
+                }
+                nightLightOverrideRepository.clearLastExtraDim()
             }
 
         private suspend fun saveOverrideIfNeeded() {
@@ -95,6 +105,30 @@ class NightLightAutomationManager
                     autoMode = status.autoMode ?: NightLightController.AUTO_MODE_DISABLED,
                 ),
             )
+        }
+
+        /**
+         * Fork: applies the latest scheduled Extra Dim switch once, so a manual change from
+         * Quick Settings stays until the next scheduled switch. A level change re-applies an
+         * on switch. A failed write is logged and retried on the next tick.
+         */
+        private suspend fun applyExtraDim(schedule: AutomationSchedule) {
+            val event = latestExtraDimEvent(schedule.extraDim, LocalDateTime.now(clock)) ?: return
+            val wanted =
+                AppliedExtraDim(
+                    eventAt = event.at.toString(),
+                    active = event.turnsOn,
+                    level = schedule.extraDim.level,
+                )
+            val last = nightLightOverrideRepository.lastExtraDimFlow.first()
+            if (last == wanted) return
+            val levelOnlyChanged = last != null && last.eventAt == wanted.eventAt && last.active == wanted.active
+            val needsWrite = !levelOnlyChanged || wanted.active
+            if (needsWrite && !extraDimController.apply(active = wanted.active, level = wanted.level)) {
+                Log.w(TAG, "Extra Dim write failed")
+                return
+            }
+            nightLightOverrideRepository.setLastExtraDim(wanted)
         }
 
         private suspend fun clearUserDisabledIfSet() {
@@ -128,3 +162,5 @@ class NightLightAutomationManager
             )
         }
     }
+
+private const val TAG = "BnlAutomation"

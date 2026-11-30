@@ -19,6 +19,9 @@ import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSourc
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
 import io.github.paulsnuff.betternightlight.domain.model.DayOverride
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MAX
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MIN
+import io.github.paulsnuff.betternightlight.domain.model.ExtraDimSchedule
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import kotlinx.coroutines.flow.Flow
@@ -93,6 +96,8 @@ private object PreferencesKeys {
     val AUTOMATION_OFF_ENABLED = booleanPreferencesKey("automation_off_enabled")
     val AUTOMATION_OFF_MINUTES = intPreferencesKey("automation_off_minutes")
     val AUTOMATION_DAY_OVERRIDES = stringPreferencesKey("automation_day_overrides")
+    val EXTRA_DIM_DAYS = stringPreferencesKey("extra_dim_days")
+    val EXTRA_DIM_LEVEL = intPreferencesKey("extra_dim_level")
 
     val LAST_LOCATION_REFRESH_MILLIS = longPreferencesKey("last_location_refresh_millis")
 }
@@ -199,6 +204,9 @@ class UserPreferencesRepositoryImpl
                 } else {
                     preferences.remove(PreferencesKeys.AUTOMATION_DAY_OVERRIDES)
                 }
+
+                preferences[PreferencesKeys.EXTRA_DIM_DAYS] = ExtraDimDaysJson.encode(schedule.extraDim.days).toString()
+                preferences[PreferencesKeys.EXTRA_DIM_LEVEL] = schedule.extraDim.level
             }
         }
 
@@ -283,6 +291,22 @@ private fun Preferences.toAutomationSchedule(): AutomationSchedule {
                 default = DEFAULT_OFF_TIME,
             ),
         dayOverrides = readDayOverrides(this),
+        extraDim = readExtraDim(this),
+    )
+}
+
+private fun readExtraDim(preferences: Preferences): ExtraDimSchedule {
+    val defaults = ExtraDimSchedule()
+    // This app writes the value itself, so an unreadable one shouldn't happen; treat it as no days.
+    val days =
+        preferences[PreferencesKeys.EXTRA_DIM_DAYS]
+            ?.let { raw -> runCatching { ExtraDimDaysJson.decode(JSONObject(raw)) }.getOrNull() }
+            ?: defaults.days
+    return ExtraDimSchedule(
+        days = days,
+        level =
+            (preferences[PreferencesKeys.EXTRA_DIM_LEVEL] ?: defaults.level)
+                .coerceIn(EXTRA_DIM_LEVEL_MIN, EXTRA_DIM_LEVEL_MAX),
     )
 }
 

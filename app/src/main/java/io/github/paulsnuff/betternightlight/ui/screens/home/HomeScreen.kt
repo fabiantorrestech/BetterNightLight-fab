@@ -77,6 +77,8 @@ fun HomeRoute(
                 onOffEnabledChange = viewModel::setOffEnabled,
                 onOffTimeChange = viewModel::setOffTime,
                 onDayOverrideChange = viewModel::setDayOverride,
+                onExtraDimDayChange = viewModel::setExtraDimDay,
+                onExtraDimLevelChange = viewModel::setExtraDimLevel,
             )
         }
 

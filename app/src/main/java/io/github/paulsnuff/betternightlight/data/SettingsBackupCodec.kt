@@ -11,6 +11,9 @@ import io.github.paulsnuff.betternightlight.domain.model.AutomationLocationSourc
 import io.github.paulsnuff.betternightlight.domain.model.AutomationSchedule
 import io.github.paulsnuff.betternightlight.domain.model.AutomationTrigger
 import io.github.paulsnuff.betternightlight.domain.model.DayOverride
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MAX
+import io.github.paulsnuff.betternightlight.domain.model.EXTRA_DIM_LEVEL_MIN
+import io.github.paulsnuff.betternightlight.domain.model.ExtraDimDay
 import io.github.paulsnuff.betternightlight.domain.model.PhaseTransition
 import io.github.paulsnuff.betternightlight.domain.model.TimeOfDay
 import org.json.JSONException
@@ -50,6 +53,9 @@ data class ScheduleBackup(
     val offTime: TimeOfDay? = null,
     /** All weekday overrides; when present it replaces the current set (an empty object clears it). */
     val dayOverrides: Map<DayOfWeek, DayOverride>? = null,
+    /** All Extra Dim weekdays; when present it replaces the current set. */
+    val extraDimDays: Map<DayOfWeek, ExtraDimDay>? = null,
+    val extraDimLevel: Int? = null,
 ) {
     /** Returns [current] with every field present in the file replaced. */
     fun applyTo(current: AutomationSchedule): AutomationSchedule =
@@ -69,6 +75,11 @@ data class ScheduleBackup(
             offEnabled = offEnabled ?: current.offEnabled,
             offTime = offTime ?: current.offTime,
             dayOverrides = dayOverrides ?: current.dayOverrides,
+            extraDim =
+                current.extraDim.copy(
+                    days = extraDimDays ?: current.extraDim.days,
+                    level = extraDimLevel ?: current.extraDim.level,
+                ),
         )
 }
 
@@ -122,6 +133,8 @@ object SettingsBackupCodec {
                 .put("offEnabled", schedule.offEnabled)
                 .put("offMinutes", schedule.offTime.minutes)
                 .put("dayOverrides", DayOverridesJson.encode(schedule.dayOverrides))
+                .put("extraDimDays", ExtraDimDaysJson.encode(schedule.extraDim.days))
+                .put("extraDimLevel", schedule.extraDim.level)
 
         return JSONObject()
             .put(KEY_FORMAT, FORMAT)
@@ -184,6 +197,13 @@ object SettingsBackupCodec {
             offEnabled = json.booleanOrNull("offEnabled"),
             offTime = json.timeOrNull("offMinutes"),
             dayOverrides = json.dayOverridesOrNull("dayOverrides"),
+            extraDimDays = json.extraDimDaysOrNull("extraDimDays"),
+            extraDimLevel =
+                if (!json.has("extraDimLevel") || json.isNull("extraDimLevel")) {
+                    null
+                } else {
+                    json.intStrict("extraDimLevel").coerceIn(EXTRA_DIM_LEVEL_MIN, EXTRA_DIM_LEVEL_MAX)
+                },
         )
 
     private fun JSONObject.dayOverridesOrNull(key: String): Map<DayOfWeek, DayOverride>? {
@@ -193,6 +213,18 @@ object SettingsBackupCodec {
                 ?: throw SettingsBackupFormatException("$key must be an object")
         return try {
             DayOverridesJson.decode(overridesJson)
+        } catch (e: IllegalArgumentException) {
+            throw SettingsBackupFormatException("$key: ${e.message}")
+        }
+    }
+
+    private fun JSONObject.extraDimDaysOrNull(key: String): Map<DayOfWeek, ExtraDimDay>? {
+        if (!has(key) || isNull(key)) return null
+        val daysJson =
+            optJSONObject(key)
+                ?: throw SettingsBackupFormatException("$key must be an object")
+        return try {
+            ExtraDimDaysJson.decode(daysJson)
         } catch (e: IllegalArgumentException) {
             throw SettingsBackupFormatException("$key: ${e.message}")
         }

@@ -46,7 +46,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /** The seven weekdays, starting on the locale's first day of the week (Sunday in the US). */
-private fun localeWeek(locale: Locale): List<DayOfWeek> {
+internal fun localeWeek(locale: Locale): List<DayOfWeek> {
     val first = WeekFields.of(locale).firstDayOfWeek
     return (0L until 7L).map { first.plus(it) }
 }
