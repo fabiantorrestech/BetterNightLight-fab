@@ -32,7 +32,7 @@ class NightLightAutomationWorker
                 automationManager.applyStrength(schedule)
                 Result.success()
             } catch (e: NightLightWriteException) {
-                Log.w(TAG, "applyStrength failed, scheduling retry", e)
+                Log.w(TAG, "applyStrength failed, scheduling retry (${e.javaClass.simpleName})")
                 Result.retry()
             }
         }

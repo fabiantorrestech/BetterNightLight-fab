@@ -176,7 +176,7 @@ class AppViewModel
             }
             val schedule = preferencesRepository.automationScheduleFlow.first()
             runCatching { automationManager.applyStrength(schedule) }
-                .onFailure { Log.w(TAG, "Re-applying schedule after method change failed", it) }
+                .onFailure { Log.w(TAG, "Re-applying schedule after method change failed (${it.javaClass.simpleName})") }
             if (method == TemperatureMethod.STANDARD) {
                 colorWorker.release()
             }
@@ -189,7 +189,7 @@ class AppViewModel
                         .fold(
                             onSuccess = { BackupResult.ExportSucceeded },
                             onFailure = {
-                                Log.w(TAG, "Settings export failed", it)
+                                Log.w(TAG, "Settings export failed (${it.javaClass.simpleName})")
                                 BackupResult.Failed(it.message)
                             },
                         )
@@ -211,7 +211,7 @@ class AppViewModel
                                 BackupResult.ImportSucceeded
                             },
                             onFailure = {
-                                Log.w(TAG, "Settings import failed", it)
+                                Log.w(TAG, "Settings import failed (${it.javaClass.simpleName})")
                                 BackupResult.Failed(it.message)
                             },
                         )

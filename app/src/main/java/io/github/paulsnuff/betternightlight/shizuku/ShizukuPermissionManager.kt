@@ -68,10 +68,10 @@ class ShizukuPermissionManager
                 try {
                     Log.d(TAG, "Auto/grant: background attempt starts")
                     val result = tryGrantWriteSecureSettingsSilently()
-                    Log.i(TAG, "Auto/grant: background result -> $result")
+                    Log.i(TAG, "Auto/grant: background grant finished (${result.javaClass.simpleName})")
                     permissionGate.updatePermissionState()
                 } catch (e: Throwable) {
-                    Log.w(TAG, "Auto/grant: background attempt threw", e)
+                    Log.w(TAG, "Auto/grant: background attempt threw (${e.javaClass.simpleName})")
                 } finally {
                     grantInFlight.set(false)
                 }
@@ -87,7 +87,7 @@ class ShizukuPermissionManager
                 return ShizukuGrantResult.Granted
             }
             val installed = detectInstalledHarnesses()
-            Log.d(TAG, "Auto/grant: installed=${installed.joinToString { it.label }}")
+            Log.d(TAG, "Auto/grant: ${installed.size} supported providers installed")
 
             if (!awaitBinder()) {
                 Log.d(TAG, "Auto/grant: binder not ready")
@@ -108,7 +108,7 @@ class ShizukuPermissionManager
                 try {
                     Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
                 } catch (e: Throwable) {
-                    Log.w(TAG, "Auto/grant: checkSelfPermission threw ${e.message}")
+                    Log.w(TAG, "Auto/grant: permission check failed (${e.javaClass.simpleName})")
                     false
                 }
 
@@ -240,7 +240,7 @@ class ShizukuPermissionManager
                     withTimeoutOrNull(OPERATION_TIMEOUT) { deferred.await() }
                         ?: ShizukuGrantResult.Failed("operation timed out")
                 } catch (e: Throwable) {
-                    Log.w(TAG, "Auto/grant: bindUserService failed", e)
+                    Log.w(TAG, "Auto/grant: bindUserService failed (${e.javaClass.simpleName})")
                     ShizukuGrantResult.Failed(e.message ?: e.javaClass.simpleName)
                 } finally {
                     runCatching {

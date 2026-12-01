@@ -46,7 +46,7 @@ class ShizukuPermissionWorker : IShizukuWorker.Stub {
             colorDisplayManager.javaClass
                 .getMethod("setNightDisplayColorTemperature", Int::class.javaPrimitiveType)
                 .invoke(colorDisplayManager, kelvin) as Boolean
-        }.onFailure { Log.w(TAG, "setNightDisplayColorTemperature($kelvin) failed", it) }
+        }.onFailure { Log.w(TAG, "setNightDisplayColorTemperature($kelvin) failed (${it.javaClass.simpleName})") }
             .getOrDefault(false)
 
     override fun destroy() {

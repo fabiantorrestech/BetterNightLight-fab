@@ -94,7 +94,7 @@ class NightLightAutomationService : Service() {
                 throw e
             } catch (e: Exception) {
                 // Never let the loop die: log and retry on the next tick.
-                Log.w(TAG, "automation tick failed", e)
+                Log.w(TAG, "automation tick failed (${e.javaClass.simpleName})")
             }
             delay(REPEAT_INTERVAL)
         }

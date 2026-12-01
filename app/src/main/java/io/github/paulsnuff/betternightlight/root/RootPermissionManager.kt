@@ -91,7 +91,7 @@ class RootPermissionManager
                     }
                 }
             }.getOrElse { error ->
-                Log.w(TAG, "grant: threw ${error.message}", error)
+                Log.w(TAG, "Root grant failed (${error.javaClass.simpleName})")
                 if (detectRootAccess()) {
                     RootGrantResult.Denied
                 } else {

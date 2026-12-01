@@ -42,7 +42,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                     )
                 }
             } catch (e: Exception) {
-                android.util.Log.w("BnlBoot", "Failed to restart automation on boot", e)
+                android.util.Log.w("BnlBoot", "Failed to restart automation on boot (${e.javaClass.simpleName})")
             } finally {
                 pendingResult.finish()
             }

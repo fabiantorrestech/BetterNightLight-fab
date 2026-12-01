@@ -116,7 +116,7 @@ class NightLightReader(
                 try {
                     resolver.registerContentObserver(uri, false, observer)
                 } catch (e: Exception) {
-                    Log.w(TAG, "registerContentObserver failed for $uri", e)
+                    Log.w(TAG, "Could not register the Night Light settings observer (${e.javaClass.simpleName})")
                 }
             }
 

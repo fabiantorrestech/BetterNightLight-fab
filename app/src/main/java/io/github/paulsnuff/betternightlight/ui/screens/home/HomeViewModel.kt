@@ -121,7 +121,7 @@ class HomeViewModel
             try {
                 block()
             } catch (e: NightLightWriteException) {
-                Log.w(TAG, "automation write failed", e)
+                Log.w(TAG, "automation write failed (${e.javaClass.simpleName})")
             }
         }
 
@@ -204,7 +204,7 @@ class HomeViewModel
                         try {
                             nightLightAutomationManager.restoreAndClearOverride()
                         } catch (e: NightLightWriteException) {
-                            Log.w(TAG, "restoreAndClearOverride failed", e)
+                            Log.w(TAG, "restoreAndClearOverride failed (${e.javaClass.simpleName})")
                         }
                     }
                 }

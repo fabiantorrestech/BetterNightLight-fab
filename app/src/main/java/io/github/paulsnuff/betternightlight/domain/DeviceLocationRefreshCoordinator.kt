@@ -102,7 +102,7 @@ class DeviceLocationRefreshCoordinator
                 block()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.w(TAG, "location refresh failed", e)
+                Log.w(TAG, "location refresh failed (${e.javaClass.simpleName})")
             }
         }
 

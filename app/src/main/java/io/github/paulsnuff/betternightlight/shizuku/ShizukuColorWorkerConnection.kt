@@ -106,7 +106,7 @@ class ShizukuColorWorkerConnection
             return withContext(dispatchers.io) {
                 runCatching { boundWorker.setNightDisplayColorTemperature(kelvin) }
                     .onFailure {
-                        Log.w(TAG, "Color worker call failed; will rebind next time", it)
+                        Log.w(TAG, "Color worker call failed; will rebind next time (${it.javaClass.simpleName})")
                         worker = null
                     }.getOrDefault(false)
             }
@@ -128,7 +128,7 @@ class ShizukuColorWorkerConnection
                     Shizuku.bindUserService(serviceArgs, connection)
                     withTimeoutOrNull(BIND_TIMEOUT) { deferred.await() }
                 } catch (e: Throwable) {
-                    Log.w(TAG, "bindUserService failed", e)
+                    Log.w(TAG, "bindUserService failed (${e.javaClass.simpleName})")
                     null
                 } finally {
                     pendingBind = null
